@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IKARUS animal guide</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="100 animals, 5 regions: moves, tiers, food chain and an AI prompt for each one.">
+<meta property="og:title" content="IKARUS animal guide">
+<meta property="og:description" content="100 animals, 5 regions. Pick your name and open an animal.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Nunito+Sans:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1c1026);--ink:light-dark(#2b1638,#f6ecf7);--soft:light-dark(#6a5676,#c3b0cd);--panel:light-dark(#fbeee9,#2b1a38);--line:light-dark(#e6d3da,#4a3459);--hot:light-dark(#b8391f,#ff9a7a);--ok:light-dark(#23703f,#86dca0);--wait:light-dark(#8a5200,#ffc861)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:linear-gradient(#4b2163,#a83f6b 55%,#f08a5d);color:#fff;padding-top:clamp(20px,4vw,40px)}
+header h1{font-size:clamp(32px,6vw,52px)}
+header p{margin:8px 0 18px;max-width:60ch}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px}
+.who button{background:#2b163866;border:1px solid #ffffff80;border-radius:22px;padding:0 16px;color:#fff;font-weight:600}
+.who button[aria-pressed=true]{background:#fff;color:#4b2163}
+#lands{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+#lands button{position:relative;border:0;padding:0;height:clamp(170px,27vw,300px);background:none;color:#fff;overflow:hidden;text-align:left}
+#lands svg{position:absolute;inset:0;width:100%;height:100%}
+#lands span{position:absolute;left:0;right:0;bottom:0;padding:34px 8px 10px clamp(6px,1.2vw,16px);background:linear-gradient(#1c102600,#1c1026d9);font-size:clamp(13px,1.7vw,17px);line-height:1.2;font-weight:800}
+#lands small{display:block;font-size:13px;font-weight:600}
+#lands button[aria-pressed=true]::after{content:"";position:absolute;inset:0;border:4px solid #fff}
+#lands button:focus-visible{outline-offset:-4px;outline-color:#fff}
+</style>
+<header><div class="w"><h1>IKARUS animal guide</h1>
+<p>100 animals, 5 regions. Pick your name, open an animal to see its moves and tiers, then post your design in Discord for Baba to approve.</p>
+<div class="who" id="who" role="group" aria-label="Whose animals to show"></div></div>
+<div id="lands"></div></header>
+
+<style>
+#msg{background:var(--panel);padding-block:14px}
+#msg b{color:var(--hot)}
+#msg button{background:var(--hot);color:light-dark(#fff,#2b1638);border:0;border-radius:8px;padding:0 16px;font-weight:800;margin-left:10px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;padding-block:20px 4px}
+.tools input,.tools select{height:46px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px}
+.tools input{flex:1 1 200px}
+.tools select{flex:0 1 210px}
+main h2{font-size:28px;margin:28px 0 2px}
+main h2+p{margin:0 0 12px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:10px}
+.card{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:12px 14px;align-content:start}
+.card:hover{background:var(--panel)}
+.card strong{font:20px/1.2 Marcellus,Georgia,serif}
+.card small{font-size:14px;color:var(--soft);grid-column:1}
+.card img{grid-column:2;grid-row:1/4;width:58px;height:58px;object-fit:cover;border-radius:6px}
+.st{font-size:14px;font-weight:800;grid-column:1}
+.st.todo{color:var(--soft)}.st.wait{color:var(--wait)}.st.fix{color:var(--hot)}.st.ok{color:var(--ok)}
+.how{background:var(--panel);margin-top:44px;padding-block:32px 44px}
+.how h2{font-size:28px}
+.how ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px 32px;padding-left:22px;margin-bottom:0}
+</style>
+<div id="msg" role="status"><div class="w" id="msgin"></div></div>
+<main class="w">
+<div class="tools"><input id="q" type="search" placeholder="Search an animal" aria-label="Search an animal">
+<select id="stf" aria-label="Status"><option value="">Every status</option><option value="todo">To design</option><option value="ok">Done</option></select>
+<select id="kind" aria-label="Kind"><option value="">Pets and helpers</option><option value="tame">Power pets</option><option value="hunt">Helpers</option></select></div>
+<div id="list"></div></main>
+<section class="how"><div class="w"><h2>How the animals work</h2><div class="rules" style="margin:14px 0 34px">
+<p><b>Power pets</b> (15 per region) fight beside you. Each has a three-hit mini combo and three main moves: tap for a quick move, up for a power-up or defence, down for the big hit.</p>
+<p><b>Helpers</b> (5 per region) do a job and make the player stronger. You can tame them or hunt them for meat. Only one helper's bonus counts at a time.</p>
+<p><b>Tiers.</b> Each tier has more health, hits harder and recharges faster. A tier upgrades one move. S tier turns the big hit into something new.</p>
+<p><b>Weak regions.</b> In the region of the opposite element, an animal has 25% less health, does 25% less damage and recharges 25% slower. A helper's bonus is halved there. Light is weak in Shadow, Nature in Ice, Water in Fire, Wind in Earth, and Fire in Water.</p>
+<p><b>Water animals on land.</b> The ones that can't walk swim through the air in a ribbon of lake water that follows them. In the Fire region it steams away, which is why they're weaker there.</p>
+<p><b>Numbers</b> are a starting point. They'll change once the game can be played.</p></div>
+<h2>What a finished design needs</h2><ol>
+<li><b>All four tiers,</b> C, B, A and S, shown as clear pictures of the whole animal.</li>
+<li><b>One body, four looks.</b> It's the same model each time, but nobody should mix up a C and an S.</li>
+<li><b>A body that makes sense.</b> The right number of legs, a build that fits what it eats, and parts that can really do its moves.</li>
+<li><b>Original work.</b> Nothing copied from other games, films or shows. If you use AI, check the picture for mistakes before you post it.</li></ol>
+<h2 style="margin-top:34px">How to send it</h2><ol><li><b>Open the animal here</b> and press Copy the post.</li><li><b>Make a post</b> in #animal-designs on Discord, with the animal’s name as the title.</li><li><b>Paste, fill it out and add the picture.</b> Tag it Waiting.</li><li><b>Baba answers</b> with ✅ if it’s approved, or tells you what to change.</li></ol></div></section>
+
+<style>
+dialog{width:min(760px,100vw);max-width:none;max-height:100dvh;margin:auto;border:0;border-radius:14px;padding:0;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#1c1026b3}
+.dh{padding:22px 24px 18px;color:#fff;display:flex;justify-content:space-between;gap:12px}
+.dh h2{font-size:34px}.dh p{margin:4px 0 0}
+.dh button{flex:none;border:1px solid #fff;background:#0000;color:#fff;border-radius:8px;padding:0 14px;align-self:start}
+.db{padding:18px 24px 28px}
+.db h3{font-size:22px;margin:24px 0 8px}
+dl{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;margin:0}dt{font-weight:800}dd{margin:0}
+.db label{display:block;font-weight:800;margin:14px 0 4px}
+.db label small{font-weight:400;color:var(--soft);font-size:14px}
+.db textarea,.db input,.db select{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px;font-size:16px}
+.db textarea{min-height:84px;resize:vertical}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:10px}
+.tiers div{background:var(--panel);border-radius:10px;padding:12px 14px}
+.tiers b.t{font:30px/1 Marcellus,Georgia,serif;display:block}
+.tiers p{margin:6px 0 0;font-size:15px;line-height:1.4}
+details{border-top:1px solid var(--line);margin-top:18px;padding-top:6px}summary{cursor:pointer;font-weight:800;padding:10px 0}
+.ai{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 "Nunito Sans",system-ui,sans-serif;background:var(--panel);padding:14px;border-radius:8px;margin:0;max-height:320px;overflow:auto}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 40px}
+.rules p{margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.go{background:#7b2c62;color:#fff;border:0;border-radius:8px;padding:0 20px;font-weight:800}.go:disabled{opacity:.55}
+.alt{background:none;border:1px solid var(--ink);border-radius:8px;padding:0 18px;font-weight:600}
+.ver{border-top:1px solid var(--line);padding:14px 0}
+.ver p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;margin:8px 0}
+.pics img{width:100%;max-height:420px;object-fit:contain;background:var(--panel);border-radius:8px}
+.note{background:var(--panel);padding:10px 14px;border-radius:8px}
+.err{color:var(--hot);font-weight:800}
+@media(max-width:600px){dialog{border-radius:0;min-height:100dvh}.dh,.db{padding-inline:16px}dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:8px}}
+</style>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+
+<script>
+{
+// name | animal | level | eats | starting idea (look + power). Levels: p plant eater, n pollinator, d drifter, c cleaner, s small hunter, m middle hunter, t top hunter
+const R={
+meadows:{n:'Dawn Meadows',s:'Meadows',el:'Light',who:'Greyson',col:'#a8541a',hunt:'Dawnhare Suncrest Haloquill Haybrow Flarehide',a:`
+Sunmane|horse|p|grass and hay|Mane like a low sun. Gallops leave a strip of light that speeds up its rider.
+Haybrow|ox|p|grass and hay|Wheat grows along its heavy brow. Stamps a flash that blinds whatever cornered it.
+Dawnhare|hare|p|clover|Pale gold with long, light-lined ears. Flashes in your eyes, then bolts.
+Lanternback|beetle|c|droppings and dead plants|Shell like an old brass lantern. Lights dark places for its owner.
+Goldhum|bee|n|nectar|Fist-sized, with amber glass wings. Its honey glows and heals slowly.
+Prismwing|butterfly|n|nectar|Wings split light into bands. Leaves false copies of its owner for a moment.
+Daybell|skylark|s|Goldhum, Prismwing|Bell-shaped throat. One note reveals anything hidden nearby.
+Sheafback|hedgehog|s|Lanternback, Prismwing|Spines like a tied wheat sheaf. Rolls up into a ball of hard light.
+Gleamhoof|donkey|p|grass and hay|Hooves worn bright as mirrors. Carries loads, and its hoofprints glow as a trail home.
+Noonshell|tortoise|p|clover|Shell marked like a sundial. Throws a shield of noon light.
+Haloquill|porcupine|p|bark and roots|Quills fan out in a ring of light. They go off like sparks when it's grabbed.
+Suncrest|rooster|s|Goldhum, Lanternback|Comb like a rising sun. Its crow wakes every animal around it.
+Amberpaw|sheepdog|m|farm scraps (chases off Dawntail)|Amber legs and one pale eye. Herds enemies with lines of light.
+Dawntail|fox|m|Dawnhare, Suncrest|Tail fades from night blue to gold. Vanishes in glare and appears behind its prey.
+Blindstrike|mantis|s|Goldhum, Prismwing|Forearms like polished blades. One white flash, then one cut.
+Glaretooth|lion|t|Sunmane, Haybrow, Gleamhoof, Flarehide|Scarred, with a mane that burns white when it roars. The roar is a wall of light.
+Scythewing|hawk|m|Daybell, Blindstrike|Wings curved like harvest blades. Dives straight out of the sun.
+Flarehide|boar|m|roots, eggs, dead animals|Cracked hide with light leaking through. Glows brighter the angrier it gets, then charges.
+Goldfang|badger|m|Sheafback, Goldhum hives|Gold-capped fangs, always filthy. Digs in and bursts out in a flash.
+Whitegaze|lynx|m|Dawnhare, Dawntail|Blank white eyes. Whatever meets its stare freezes for a second.`},
+woods:{n:'Whispering Woods',s:'Woods',el:'Nature',who:'Daksith',col:'#5b3a86',hunt:'Fernfoot Glowcap Violetthroat Barkback Rotjaw',a:`
+Whisperwing|owl|m|Fernfoot, Rootdelver, Petalcloak|Bark-pattern feathers, no sound at all. Repeats things it heard far away.
+Rootrunner|squirrel|p|nuts|Tail like a curled root. Seeds it drops sprout into steps.
+Mossantler|deer|p|leaves and moss|Small mossy antlers with flowers. Grass heals where it rests.
+Glowcap|snail|c|dead leaves and fungus|Shell is a cluster of glowing mushrooms. Bursts into sleepy spores.
+Barkback|armadillo|s|grubs, Glowcap|Plates of real bark. Closes up and passes for a stump.
+Veilmoth|moth|n|nectar and sap|Wings like torn violet cloth. Its dust hides its owner.
+Fernfoot|rabbit|p|ferns|Fern fronds round its feet. Ferns close over its trail as it runs.
+Violetthroat|tree frog|s|Veilmoth|Swells a glowing violet throat. Its croak makes you dizzy.
+Hollowbeak|woodpecker|s|grubs in bark|Dark wood beak. Its knocking finds hollow walls and hidden rooms.
+Vinetail|monkey|p|fruit and eggs|Tail is a living vine. Swings its owner across gaps.
+Sapdrinker|hummingbird|n|nectar and sap|Amber body with a drop of sap inside. Heals a little with each touch.
+Rootdelver|mole|s|grubs, Glowcap|Root-like claws. Digs up buried items.
+Petalcloak|bat|s|Veilmoth|Folded wings look like a closed flower. Finds paths in the dark.
+Boughstrider|climbing goat|p|leaves and moss|Hooves that grip bark. Can be ridden straight up a giant tree.
+Thornmane|wolf|t|Mossantler, Rotjaw|Collar of black thorns. The pack grows a ring of thorns round its prey.
+Briarback|bear|t|berries, Boughstrider, Barkback|A bramble thicket on its back. Roots burst up where it slams.
+Duskbark|panther|t|Vinetail, Nettlefang|Black bark skin with dim violet cracks. Steps into one tree and out of another.
+Strangleweb|spider|m|Veilmoth, Sapdrinker, Violetthroat|Spins living vine instead of silk. The more you fight it, the tighter it gets.
+Nettlefang|weasel|m|Rootrunner, Fernfoot, Hollowbeak|Thin, with stinging green fangs. Its bite slows you.
+Rotjaw|warthog|m|roots, fungus, dead animals|Fungus grows over its broken tusks. Its breath rots armour.`},
+lakes:{n:'Crystal Lakes',s:'Lakes',el:'Water',who:'Greyson',col:'#11697a',hunt:'Glassfin Shardclaw Dewleaper Razorgill Deepmaw',a:`
+Tidemane|water horse|p|water weed|Mane of running water that sets into crystal. Can be ridden across the lakes.
+Glassfin|koi|p|algae|Clear as glass, bones showing. Nearly invisible until it turns.
+Crystalback|turtle|p|water weed, Lakeveil|Crystal spires on its shell. Raises a wall of crystal.
+Mirrorwing|swan|p|water weed|Wings polished like mirrors. Throws an enemy's shot back.
+Ripplepaw|otter|m|Glassfin, Prismshell|Rings spread from every step. Fetches things from the lake bed.
+Pearlsnout|seal|m|Glassfin, young Razorgill|Pearl-white muzzle. Gives its owner longer breath underwater.
+Dewleaper|frog|s|insects|Skin beaded with crystal drops. Bursts into spray and jumps clear.
+Prismshell|water snail|p|algae|A spiral prism for a shell. Bends light to show hidden marks.
+Spirehorn|narwhal|m|Glassfin, young Razorgill|A long crystal horn. Breaks crystal walls open.
+Reedwalker|crane|m|Dewleaper, Stillgill|Legs like reeds. Stands so still that enemies walk past.
+Shardclaw|crab|c|dead fish and scraps|One huge crystal claw. The claw snaps off sharp if you grab it.
+Lakeveil|jellyfish|d|plankton|A drifting bride's veil. Its glow calms, its threads sting.
+Stillgill|newt|s|tadpoles, tiny snails|Pale, with feathery gills. Makes a patch of water perfectly still.
+Mistfeather|kingfisher|s|young Glassfin|Trails mist from its wings. Dives and leaves fog behind.
+Drownjaw|crocodile|t|Tidemane, Mirrorwing, Reedwalker|Crystal grown over old scars. Pulls the water itself toward its mouth.
+Razorgill|pike|m|Glassfin, Dewleaper|Gills edged like knives. Cuts through nets and lines.
+Undertow|octopus|m|Shardclaw, Splinterray|Ink-dark, with crystal suckers. Makes a current that drags you down.
+Floodtusk|hippo|p|shore grass|Tusks like broken crystal pillars. Its charge brings a wave with it.
+Splinterray|stingray|m|Shardclaw, Prismshell|Flat as a shard. Its tail leaves splinters that burst.
+Deepmaw|giant catfish|t|Razorgill, Pearlsnout, Undertow|Old, blind and huge. Opens its mouth and the lake starts to spin.`},
+downs:{n:'East Downs',s:'Downs',el:'Wind',who:'Daksith',col:'#35618e',hunt:'Swiftdown Pipebeak Ribbonfin Chalkhorn Cyclonehorn',a:`
+Cloudfleece|sheep|p|grass|Fleece that drifts like cloud. Softens any fall.
+Galemane|horse|p|grass|Its mane always blows forward. The fastest thing to ride on open ground.
+Kitetail|swallow|s|Humwing, Skyhopper|Two long ribbon tail feathers. Shows which way the wind will turn.
+Chimewing|songbird|s|Skyhopper, seeds|Wing tips ring like chimes. Hums near hidden shrines.
+Driftseed|mouse|p|seeds|Rides under a tuft of seed down. Floats over any gap.
+Skyhopper|grasshopper|p|grass|Long slate-blue legs. Gives its owner one extra jump.
+Ribbonfin|flying fish|s|midges|Fins like kite cloth. Leaves the sea and glides over the cliffs.
+Downstrider|ostrich|p|seeds|Tall, with wind-stripped feathers. Can be ridden and never slows on a hill.
+Breezewhisker|ferret|m|Driftseed, Swiftdown|Whiskers twitch before a storm. Slips through any crack.
+Chalkhorn|goat|p|grass|White chalk horns that leave marks. Kicks up blinding chalk dust.
+Swiftdown|hare|p|grass|Almost no weight. One gust and it's across the hill.
+Pipebeak|curlew|s|Skyhopper, worms|A long hollow beak. Its call sounds like someone crying far off.
+Loftpelt|flying squirrel|p|seeds|A cloak of striped skin. Lets its owner glide further.
+Humwing|dragonfly|s|midges|Four wings, one deep hum. Holds still in any wind.
+Galetalon|eagle|t|Ribbonfin, Breezewhisker, Kitetail|Storm-grey, with a huge wingspan. Pins its prey with a column of falling air.
+Cyclonehorn|bull|p|grass|Horns curl into spirals. Wind wraps round it as it charges.
+Howlmane|jackal|m|Galemane foals, Downstrider|Long wild mane. The pack's howl pushes you back.
+Shearclaw|wildcat|m|Swiftdown, Loftpelt, Chimewing|Claws thin as shears. Cuts from metres away with blades of air.
+Stormbeak|raven|c|dead animals, eggs|Ragged and black. Always there before something dies.
+Gustfang|wolverine|t|Cloudfleece, Chalkhorn, stolen kills|Low, scarred and mean. Sucks the air away before it bites.`},
+fire:{n:'SW Peninsula',s:'Peninsula',el:'Fire',who:'Us',col:'#a02c1c',hunt:'Coalsnout Lavaleap Kilnshell Forgehorn Slagtusk',a:`
+Emberhoof|horse|p|ash-grass|Black coat, red-hot hooves. Crosses hot ground without harm.
+Cindertail|red panda|p|shoots and fruit|A ringed tail that smoulders. Lights lamps and forges.
+Ashback|tortoise|p|heat-moss|A cooled lava dome for a shell. Hides its owner in an ash cloud.
+Coalsnout|pig|p|roots|Snout like a lump of coal. Squeals sparks when it's chased.
+Forgehorn|ram|p|ash-grass|Horns that look hammered. They heat up with every hit.
+Lavaleap|toad|s|Sparkwing, Glassback|Warty, with glowing seams. Spits a blob of lava and jumps.
+Kilnshell|hermit crab|c|beach scraps|Lives in broken pots and bells. Slams the lid and heats up.
+Smokewing|bat|s|Sparkwing|Wings dissolve at the edges. Turns to smoke to dodge.
+Flintwhisker|rat|p|charred seeds|Teeth like flint. Chews through ropes and lights fuses.
+Glassback|beetle|c|droppings and dead wood|A back of coloured forge glass. Focuses light into a burning point.
+Sootfeather|vulture|c|dead animals|Bald, with soot falling from its wings. Circles over hidden loot.
+Brandscale|gecko|s|Sparkwing, Glassback|Marks like maker's brands. Climbs red-hot walls.
+Bellowback|camel|p|ash-grass|Humps swell like bellows. Blows any fire bigger.
+Sparkwing|firefly|n|fire-blossom nectar|A loose spark that never lands. A swarm lights a whole cave.
+Scorchjaw|Komodo dragon|t|Coalsnout, Ashback, Kilnshell|Drools something that burns. One bite keeps burning.
+Glassting|scorpion|m|Flintwhisker, Brandscale, Smokewing|Black volcanic glass, see-through at the edges. Its sting snaps off inside.
+Charcackle|hyena|m|young Bellowback, Glassting, dead animals|Burnt fur, ember eyes. The pack's laugh spreads small fires.
+Slagtusk|rhino|p|ash-grass|Plates of cooled slag. The hide turns red as it charges.
+Pyrefang|tiger|t|Emberhoof, Cindertail, Charcackle|Its stripes are cracks with fire inside. They go dark when it stalks you.
+Smeltclaw|bear|t|Forgehorn, roots, stolen kills|Claws dipped in molten metal. Leaves glowing cuts in stone.`}};
+// moves: name|size, r = rideable|health class or H for helper|...
+const M={};for(const l of `Sunmane|4r|t|front kick > mane whip > back kick|Sunrush: charges forward and knocks things aside|High Noon: glows so bright that enemies miss you both|Break of Day: slams its hooves and a wave of light knocks enemies flat|Sunrush can be used twice in a row|Break of Day goes out in every direction, then a second wave follows|sandy coat, a short mane with a faint warm glow|golden coat, the mane moves like slow flame|bronze plates of light on its chest, hoofprints that glow|white-gold coat, a mane like a rising sun with a ring of light turning behind its head
+Lanternback|2|t|horn jab > shell bump > wing slap|Wick Shot: spits a quick ball of light|Shutter: closes its shell and burns anything that hits it|Full Lantern: opens its shell and fires a thick beam|Shutter saves up the damage it blocks and blasts it back|Full Lantern sweeps the beam across the whole area|dull brass shell with one small glowing seam|polished shell with little window panes of amber glass|engraved shell, chains hanging from its horn, four lit panes|a walking lighthouse: tall open shell of old bronze and glass with a white flame turning inside
+Goldhum|1|w|sting > fly-through > double sting|Hot Needle: shoots a glowing stinger that keeps burning|Honey Coat: covers you in honey that slowly heals and softens hits|Hive Call: a swarm of light bees chases every enemy nearby|Honey Coat covers your whole team|Hive Call brings a giant queen bee made of light|dusty gold fur, cloudy wings|honeycomb pattern glowing on its belly|amber armour plates, honey dripping light|a dark gold queen's crown of wax, plated body, four wings like stained amber
+Prismwing|2|w|wing slice > spin > dust puff|Colour Cut: one ray splits into a fan of three|Split Image: copies of you appear and burst when they're hit|Spectrum: colour floods the area and enemies attack each other|Colour Cut splits into five rays|Spectrum pulls a copy of light out of each confused enemy, and the copies fight for you|pale, see-through wings with thin gold veins|two colours that shift as it turns|wings cut like gems, with long trailing tails|huge cathedral-window wings that throw moving colour on the ground
+Daybell|1|d|peck > wing cut > dive|Clear Note: interrupts an enemy's attack|Morning Song: reveals hidden things and recharges your moves faster|Noon Toll: a column of light crashes down and stuns everything under it|Clear Note bounces to two more enemies|Noon Toll rings three times, each strike bigger than the last|dusty gold feathers, a throat like a small brass bell|the bell is engraved and light ripples out when it sings|long tail feathers hang like bell ropes and chime|cracked ancient bronze with sunlight pouring out, small bells circling it like a crown
+Sheafback|2|n|spine jab > roll bump > spin|Needle Fan: fires a spread of glowing spines|Hard Light: a solid ball of light closes around you both and blocks hits|Harvest Roll: becomes a huge spinning ball that you steer through enemies|Hard Light shoots spines at anything that hits it|Harvest Roll picks enemies up as it goes, then bursts and throws them all|short straw-coloured spines tied with frayed rope|long wheat-stalk spines, red rope round the waist|spines tipped with light, poppies and seed heads caught in them|burning gold stalks, charred rope, sparks drifting off like chaff
+Gleamhoof|4r|t|hoof tap > shoulder shove > double back kick|Mirror Kick: kicks a flash of light straight at one enemy|Steady Ground: plants its feet, and nothing can push or knock over your team|Bright Road: gallops a circle, and the ring of hoofprints bursts upward|Steady Ground also heals a little|Bright Road leaves the ring glowing, and enemies can't cross it|scruffy grey coat, one polished hoof|four mirror hooves, a woven saddle blanket|sun medals on its harness, silver-white mane|coat like brushed silver, hooves of pure light, old gold barding worn thin with age
+Noonshell|3|t|head bump > shell turn > stomp|Dial Edge: throws a spinning blade of light shaped like a sundial hand|Noon Shield: a dome of light that stops shots|Long Shadow: every enemy's shadow turns heavy and drags it to the ground|Noon Shield throws shots back|Long Shadow holds even big enemies, then slams them|mossy shell with faint hour lines|carved stone sundial on its back|gold hour marks that light up one by one|a small ruined sun temple on its shell with a floating ring of twelve glowing marks
+Amberpaw|2|n|bite > paw swipe > tackle|Heel Line: runs past and leaves a line of light that trips enemies|Guard Dog: jumps in front of the next three hits aimed at you|Round Up: circles the enemies and pulls them all into one spot|Guard Dog bites back every time|Round Up closes in a ring of light that keeps burning|shaggy brown and white coat, amber paws|amber stripes up its legs, one pale glowing eye|a mane of bright fur and an old shepherd's bell|great wolf-sized body, legs of solid amber with light moving inside, fur streaming like dawn cloud
+Dawntail|2|n|snap > tail flick > pounce|Glint: vanishes in a flash and bites from behind|False Dawn: you and the fox go see-through for a few seconds|Daybreak Hunt: seven quick strikes from seven sides|Glint can hit three enemies in a row|Daybreak Hunt freezes the sky at sunrise while it strikes|dusty blue fur, a pale gold tail tip|the tail fades from blue to rose to gold|star-like specks in its fur that go out one by one|a huge tail like the whole morning sky, night at the root and sunrise at the tip
+Blindstrike|3|w|left blade > right blade > cross cut|White Line: one straight slash of light|Stillness: stands frozen, and the next enemy to attack is countered|First Light: everything flashes white, and one enormous cut lands|Stillness counters every enemy close by|First Light cuts twice, once each way|straw-coloured, thin as a dry stem|polished ivory forearms|gold edges on every joint, folded wings like prayer flags|bone-white and gold, blades as long as its body, a blank mask-like face
+Glaretooth|4|t|claw > claw > bite|Pounce: leaps on one enemy and pins it|Pride: its roar makes your whole team hit harder|White Roar: a wall of light rolls out and smashes everything back|Pride also makes enemies hesitate|White Roar burns away armour and shields|scarred, with a short dull gold mane|thick mane that brightens when it growls|mane of loose flames, light showing in its old scars|a mane like a solar storm, fur gone white, eyes like two small suns
+Scythewing|2|n|talon > wing cut > hook|Reap: skims the ground and cuts in a line|Sun Side: flies up into the glare, and nothing can target it|Harvest Dive: drops out of the sun like a blade|Reap curves round and cuts again on the way back|Harvest Dive splits the ground, and light bursts out of the crack|brown feathers, wing edges pale and sharp|curved wing feathers like polished sickles|steel-gold wings with dents from old fights|enormous blade wings glowing at the edge, a tail like a fan of scythes
+Goldfang|2|t|bite > claw > headbutt|Dig In: dives underground and bites from below|Too Mean to Fall: it can't be knocked out for a few seconds|Undermine: digs under enemies, and the ground flashes and caves in|Dig In hits a second enemy|Undermine opens under every enemy at once|muddy fur, one gold-capped fang|two gold fangs, light-coloured war stripes|gold claws, a torn ear, veins of gold in its hide|huge and battle-scarred, a jaw full of gold, cracks of light running down its back
+Whitegaze|3|n|swipe > swipe > throat bite|Cold Stare: one enemy freezes for a second|Watcher: you see enemies through walls|Nothing Left to See: the world goes white for enemies, and it hunts them one by one|Cold Stare hits two enemies|Every enemy it strikes in the white-out stays frozen until the end|pale fur, blank white eyes|frost-white ear tufts and face lines|eye-shaped marks along its sides that open and close|snow-white, with a third blank eye on its brow and a slow halo of light behind its head
+Haybrow|4|H|carries extra items and pulls the plough on your farm|Stomp: a flash of light that knocks attackers back|health|wheat growing along its brow|long braided wheat, a wooden yoke|red harvest ribbons, horns capped in gold|a whole golden field growing on its back that sways in no wind
+Dawnhare|1|H|gathers herbs and seeds and brings them back|Bolt: flashes in your eyes and sprints away|speed|pale gold fur|glowing lines inside its long ears|a streak of light left behind each jump|ears like two candle flames, feet that barely touch the ground
+Haloquill|2|H|guards your animals and crops at night|Quill Ring: quills fan out in a ring of light that stings|defence|brown quills with pale tips|quills stand in a neat fan|rings of gold bands on every quill|a full halo of burning quills like a saint in an old painting
+Suncrest|1|H|its crow wakes your farm early, so animals give more food|Crow: a blast of sound and light|healing|red-gold feathers, a small comb|a comb shaped like sun rays|long tail feathers like flames|comb like a rising sun, feathers of copper and light, spurs like gold hooks
+Flarehide|3|H|digs up roots, ore and buried things|Angry Charge: glows brighter, then charges|damage|muddy hide with thin cracks of light|cracks spread, tusks warm to the touch|hide splits like dry earth over something bright|a walking furnace of light held together by old scars, tusks white-hot
+Whisperwing|2|n|talon > wing beat > swoop|Hush: a silent swoop that enemies never see coming|Far Voice: repeats sounds from far away and shows where enemies are|A Thousand Whispers: voices fill the air, and enemies turn and attack nothing|Hush also stops an enemy using its special move|The whispers take shape as ghostly owls that dive with it|bark-pattern feathers, dark round eyes|leaf-shaped ear feathers, faint violet eye rings|old runes grown into its wings like tree rings|a crown of twigs and violet blossom, wings that leave drifting leaves of light
+Rootrunner|1|w|nut throw > tail smack > double kick|Seed Shot: spits a seed that sprouts and trips an enemy|Quick Roots: roots lift you up as a little platform|Forest in a Second: plants every seed it has, and young trees burst up everywhere|Seed Shot sprouts three times|The trees stay and swing their branches at enemies|brown fur, a tail like a curled root|small green shoots in its tail|a tail like a full bonsai tree|its tail is a tiny ancient oak with glowing acorns, bark growing down its back
+Mossantler|3|t|antler push > hoof strike > sweep|Bramble Charge: runs, and brambles spring up behind it|Resting Place: soft moss spreads, and everyone standing on it heals|Old Growth: antlers slam down and a grove closes around enemies|Resting Place also cures poison and burns|The grove squeezes shut and blooms|small mossy antlers with a few white flowers|thick moss mane, ferns on its shoulders|antlers hung with vines and glowing buds|antlers like low, wide branches carrying a whole garden, small birds' nests and drifting petals
+Veilmoth|2|w|wing brush > dust > wing slap|Dust Veil: a puff that makes one enemy miss|Shroud: hides you both under a violet veil|Night Garden: dust falls everywhere, and enemies fall asleep on their feet|Shroud hides the whole team|Sleeping enemies take the first hit three times as hard|ragged grey-violet wings|eye-spots that glow softly|long torn-silk wing tails|wings like a queen's mourning veil, sewn with tiny points of light, a pale furred face
+Hollowbeak|1|n|peck > peck > drill|Knock: a hard tap that cracks armour|Listen: finds hidden walls, rooms and weak spots|Fell the Giant: drills one spot so fast that it breaks open|Knock leaves a crack that keeps growing|The crack spreads to every enemy nearby|dark wood beak, dull red crest|rings like tree rings on its beak|iron-hard blackwood beak, a crest like flame-red leaves|a beak like a carved ritual spike, hollow knot-holes in its chest with green light inside
+Vinetail|2|n|slap > tail whip > swing kick|Snatch: its tail grabs an enemy and pulls it in|High Road: swings you up out of danger|Whole Troop: vines drop down and grab every enemy at once|Snatch also steals the enemy's weapon for a moment|The vines throw them all into each other|green-brown fur, a thin vine tail|leaves along the tail, face markings like bark|two vine tails, orchids on its shoulders|four living vine tails, a mane of hanging moss, a face like a carved wooden mask
+Sapdrinker|1|w|jab > dart > jab|Sap Dart: a sticky drop that slows an enemy|Sweet Sap: heals whoever it touches|Amber Moment: a drop swells and traps enemies in amber|Sweet Sap jumps between teammates|The amber shatters when it's hit and hurts everything around it|green body with one drop of sap inside|the whole chest glows amber|wings like thin slices of resin|a jewel of living amber with something ancient sleeping inside, wings too fast to see
+Rootdelver|2|t|claw > claw > shove|Burrow: goes under and comes up beneath an enemy|Deep Den: opens a tunnel that you both can escape through|Sinkhole: the ground opens and swallows enemies up to the waist|Burrow brings a pile of rocks up with it|Roots tie down everyone in the sinkhole|dark velvet fur, pale root claws|claws like twisted roots, whiskers of root hair|stones and fossils stuck in its fur|huge earth-dark body, claws like the roots of an old tree, glowing mushrooms along its spine
+Petalcloak|1|n|bite > wing hook > spin|Thorn Kiss: a bite that gives you back a little health|Night Bloom: hangs above you and warns you before every attack|Falling Petals: becomes a storm of sharp petals|Thorn Kiss heals more the weaker you are|The petals turn back into a dozen bats|folded wings like a closed bud|deep purple petal edges|wings patterned like a night orchid|a great black-violet flower when closed, wings with glowing veins and a collar of thorns when open
+Boughstrider|4r|t|horn butt > hoof > headlong ram|Leap: jumps huge distances, even straight up a trunk|Sure Hoof: you can't fall or be knocked off while riding|Timber: its landing cracks the ground and roots punch up|Leap can be used again in mid-air|Timber drops a giant branch with it|grey-brown coat, short bark horns|horns ringed like tree trunks, moss on its hooves|vines braided in a long beard|horns like twisted old trees with leaves still growing, a coat that hangs like weeping moss
+Thornmane|3|n|bite > slash > drag|Bramble Lunge: jumps in, and thorns stay stuck in the enemy|Pack Bond: you both hit harder while close together|Ring of Thorns: a wall of black thorns closes round the prey|Bramble Lunge makes the enemy bleed sap that all pets can track|A ghostly green pack attacks from the wall|dark fur, a few thorns at the neck|a full collar of black thorns|thorns down its spine, eyes like green coals|taller than a man at the shoulder, a mane of living briar with dark red roses, breath like cold mist
+Briarback|4|t|swipe > swipe > crush|Root Slam: roots burst up where it hits|Thicket: brambles cover it, and attackers hurt themselves|Forest's Weight: rises up and falls, and the ground breaks open|Thicket covers you as well|A giant paw made of roots comes down after it|brown fur with small brambles on its back|berry bushes and thick bramble fur|a hill of thorns with old arrows stuck in it|a walking hillside with stones, saplings and glowing berries, half its face grown over with bark
+Duskbark|3|n|claw > claw > leap|Tree Step: steps into one tree and out of another|Bark Shadow: goes still and looks like wood, so nothing notices it|Last Light: slips through every tree nearby and strikes each time|Tree Step can carry you too|It strikes from all the trees at once|black bark skin, dull violet cracks|cracks glow when it moves|branch-like spines along its back|a body like a burnt tree split by violet light, a tail that ends in bare branches
+Strangleweb|3|n|stab > stab > bite|Vine Line: shoots a vine and reels the enemy in|Green Cradle: a net catches you and blocks hits|The Tighter You Pull: vines wrap every enemy and squeeze when they move|Vine Line can tie two enemies together|A huge web rises, and tied enemies hang from it|brown body, thin green legs|legs like creepers, leaves on its back|flower-shaped markings that open like eyes|legs like twisted trunks, a body covered in blossoms, a web that glows with dew
+Nettlefang|2|w|nip > nip > neck bite|Sting Rush: darts through and leaves an enemy slowed|Slip Away: turns too thin and quick to hit|Green Fever: bites everything in reach, and the poison spreads between them|Sting Rush can be used three times|When one poisoned enemy falls, the rest are hit too|thin green-brown fur|pale stinging hairs along its back|fangs like green glass, nettle-leaf ears|long as a snake but with legs, a cloak of silver nettles, venom that lights its throat
+Fernfoot|1|H|makes crops and herbs grow faster where it walks|Fern Door: ferns close behind it as it runs|speed|soft green-brown fur|ferns round all four feet|spiral fern ears that uncurl when it listens|a trail of ferns and small white flowers grows wherever it steps
+Glowcap|1|H|lights your home and grows rare mushrooms|Sleepy Spores: a puff that makes you yawn and slow down|healing|one small glowing mushroom on its shell|a cluster of blue and violet caps|a mossy shell with hanging lights|a shell like a tiny mushroom city, lit from inside
+Violetthroat|1|H|croaks when danger is close|Dizzy Croak: a croak that makes the world spin|jump|dark skin, a pale violet throat|gold rings round its eyes|patterned like a poison dart frog|see-through violet skin with light pulsing under it like a heartbeat
+Barkback|2|H|stores your things safely inside its shell|Stump: closes up, and nothing gets through|defence|rough bark plates|plates ringed like cut wood|small shoots growing in the gaps|plates like an ancient carved door with green light in the joints
+Rotjaw|3|H|finds rare mushrooms and clears dead ground for farming|Rot Breath: eats through armour|damage|patchy hide, fungus on one tusk|shelf mushrooms along its back|broken tusks wrapped in fungus, one clouded eye|half beast, half fallen log, spores drifting round it in a sickly green haze
+Tidemane|4r|t|hoof > mane whip > rear kick|Breaker: charges as a wave and washes enemies back|Still Harbour: calm water circles you and catches shots|Crystal Stampede: a herd made of water runs through and hardens where it hits|Breaker can turn once|The whole herd freezes into spikes, then shatters|blue-grey coat, a wet dripping mane|a mane of running water|crystal growing on its legs like frost|a body of clear moving water with a crystal skeleton glowing inside
+Crystalback|4|t|bite > shell knock > stomp|Spire Shot: fires one crystal off its shell|Crystal Wall: raises a wall in front of you|Cathedral: giant crystals rise in a circle and slam inward|Crystal Wall bursts outward when it breaks|The crystals hum, and every hit inside rings through all enemies|green shell with small clear crystals|tall blue spires on its shell|a whole crystal ridge, bright bands on its legs|a floating-island shell with a crystal palace shape and thin waterfalls running off it
+Mirrorwing|3|n|wing strike > neck jab > spin|Silver Feather: throws feathers like thin mirrors|Turn Back: the next shot fired at you goes back to the enemy|Hall of Mirrors: mirrors rise all round, and every hit bounces between them|Turn Back works three times|Each mirror sends out a swan that strikes once|white feathers with a silver shine|wing edges like polished glass|a neck ring of small mirrors|feathers of pure mirror that show the sky, a cracked silver crown
+Ripplepaw|2|n|slap > tail > tumble|Skip Stone: throws flat stones that bounce between enemies|Quick Water: puddles let you slide and dodge faster|Splash Down: rides a wall of water into everyone|Skip Stone bounces twice as many times|Splash Down leaves the area flooded, and enemies slip|brown fur, blue paw pads|glowing rings on the ground with each step|striped with bright water lines|sleek dark fur full of moving ripples, a stone of clear crystal always in its paws
+Pearlsnout|3|t|bump > flipper > belly slam|Pearl Shot: spits a hard pearl|Deep Lungs: a bubble protects you and blocks poison and smoke|Ice-Cold Wake: slides in a huge circle, and water crashes in behind it|Deep Lungs covers the team|A giant pearl rolls through the middle and bursts|grey skin, a pearl-white muzzle|pearls set along its brow|swirling shell patterns down its sides|moon-white and huge, skin like the inside of a shell, long whiskers strung with pearls
+Prismshell|1|t|horn poke > shell bump > slide|Bent Light: a thin beam that turns corners|True Colour: shows hidden marks, traps and fake walls|Rainbow Well: light bends down and pulls enemies into the middle|Bent Light hits three enemies|The well bursts in every colour at once|a small clear spiral shell|bands of colour inside the shell|a tall twisted prism shell|a shell like a glass tower with a tiny storm of rainbows turning inside
+Spirehorn|4|n|poke > tail > horn sweep|Lance: one straight stab that goes through armour|Sounding: a pulse that shows everything around, even through walls|Break the Lake: its horn strikes the ground and spears of crystal follow the crack|Lance goes through every enemy in line|The crack splits into five|grey spotted skin, a plain horn|a clear twisted horn|horn and brow plated in crystal|dark as deep water, a horn as long as its body with light climbing the spiral
+Reedwalker|3|w|stab > stab > kick|Reed Spear: one long, quick jab|Still as Reeds: enemies walk past while you don't move|Marsh Dance: jumps between enemies and stabs each one|Reed Spear strikes from twice as far away|Reeds grow where it lands and hold enemies in place|pale grey feathers, thin green legs|a reed-patterned neck|long plumes like marsh grass|taller than a house door, feathers like morning mist, legs like jade, a red stone on its brow
+Lakeveil|2|w|sting > sting > wrap|Thread: a long thread that numbs one enemy|Lullaby Glow: calms enemies so they attack more slowly|Drowned Bride: its veil spreads over everything, and enemies float up helpless|Thread jumps between enemies|The veil closes and stings everyone inside at once|small and clear, pale blue|long lace-like threads|layers like a wedding veil|a huge drifting veil of light with a dark shape like folded hands in the middle
+Stillgill|2|w|tail slap > nip > spin|Cold Drop: a drop of water that slows an enemy|Mirror Pool: a still pool heals anyone standing in it|Dead Calm: everything stops moving for two seconds except you|Mirror Pool also washes away burns and poison|Dead Calm lasts twice as long|pale pink skin, small gills|feathery blue gills|glass-clear skin, glowing spine|ghost-white, with gills like a crown of coral and rings of still water floating round it
+Mistfeather|1|n|peck > dive > wing cut|Needle Dive: drops straight down on one enemy|Fogbank: thick mist hides your team|White Morning: mist covers everything, and strikes come from nowhere|Needle Dive leaves fog where it lands|Mist birds dive with it|blue back, mist round its wings|silver-edged feathers|a long tail of trailing fog|half bird, half cloud, with a bright copper chest like a lamp in the mist
+Drownjaw|4|t|snap > tail > crush|Undertow Bite: grabs one enemy and drags it|Old Hide: crystal closes over its scars, and hits barely hurt it|The Lake Takes You: water rushes toward its jaws and pulls everything in|Undertow Bite throws the enemy into others|A giant jaw of crystal closes over the whole area|dark green, scars down its back|crystal grown over the scars|crystal teeth, weeds hanging from its jaw|an ancient monster with a back like a broken crystal reef and cold light deep in its throat
+Undertow|3|n|lash > lash > slam|Ink Dart: a blot that blinds one enemy|Eight Arms: it blocks hits from every side|Whirlpool: a spinning current drags enemies down and together|Ink Dart splashes everyone close by|Arms of dark water rise out of the whirlpool and slam|dark blue skin, pale suckers|crystal suckers that glow|shifting patterns like deep water|ink-black with stars of light, arms that trail off into water, one great golden eye
+Floodtusk|4|t|bite > shove > stomp|Tusk Drive: a short, brutal charge|River Wall: water stands up round you like a wall|Dam Break: opens its jaws, and a flood smashes forward|River Wall pushes enemies away as it grows|Dam Break carries blocks of crystal in the flood|grey-blue hide, chipped tusks|crystal tusks, reeds on its back|water always running down its sides|a moving riverbank with tusks like fallen crystal pillars and lilies on its shoulders
+Splinterray|3|w|wing slap > tail > glide cut|Splinter: its tail leaves a shard that bursts|Flat Out: lies in the ground like glass, and enemies can't find it|Shatter Sky: glides over and drops hundreds of splinters|Splinter bursts twice|The fallen splinters fly back up again|sandy blue, a plain tail|glass-clear wing edges|crystal spines down the middle|a sheet of living crystal with light running through it like lightning, a long three-bladed tail
+Glassfin|1|H|floats beside you in a bowl of water and finds safe fishing spots|Turn Clear: becomes invisible|healing|clear skin, thin white bones|pale gold bones|ribbon fins that catch the light|bones like fine gold jewellery inside a body of pure glass
+Shardclaw|2|H|cuts and polishes crystals so they sell for more|Snap: the claw breaks off sharp and grows back|damage|one small clear claw|a blue claw bigger than its head|crystals over its whole back|a claw like a royal sword, a shell like a treasure chest of gems
+Dewleaper|1|H|waters your crops|Burst: bursts into spray and jumps away|jump|green skin beaded with drops|drops that shine like glass beads|a back covered in tiny crystals|a body like one great dewdrop with a whole tiny lake inside
+Razorgill|2|H|cuts reeds, rope and weeds out of your way|Gill Slash: spins with its gills open|speed|silver sides, sharp gills|blue steel gills|fins like rows of knives|a living blade of dark silver with edges so sharp they glow
+Deepmaw|4|H|pulls your boat, even against the current|Spin the Lake: opens its mouth and the water turns|health|dark skin, blind white eyes|long whiskers tipped with light|old hooks and chains in its lip, moss on its back|as old as the lake, with sunken stones and a drowned statue's hand grown into its hide
+Cloudfleece|3|t|headbutt > kick > roll|Bounce: hits like a pillow and sends an enemy flying|Soft Landing: a cloud catches you, and falls don't hurt|Thunderhead: its fleece swells into a storm cloud and rolls over enemies|Bounce hits a second enemy|The cloud keeps raining hard wind for a while|white fleece that lifts at the edges|fleece that drifts like real cloud|grey storm-coloured fleece, ribbons in its wool|a whole thundercloud with a sheep's face, pale gold at the edges, tiny rain falling under it
+Galemane|4r|n|hoof > shoulder > spin kick|Headwind: dashes, and the wind behind it knocks enemies down|Slipstream: your whole team moves faster|Race the Storm: circles so fast that a funnel of wind lifts everyone up|Headwind can go in any direction|The funnel throws enemies across the field|slate-grey coat, a mane that blows forward|white wind lines on its legs|mane and tail like torn banners|a horse made half of wind, its back legs fading into streaks of air
+Kitetail|1|w|dart > wing cut > loop|Ribbon Cut: its tail slices as it passes|Weather Eye: shows you an attack a second before it lands|Red Sky: loops tie enemies up in ribbons, then pull tight|Ribbon Cut leaves a ribbon that trips the next enemy|The ribbons lift every enemy like kites and drop them|blue-black wings, two thin ribbons|red and gold ribbon tails|diamond patterns like kite cloth|long tails in four colours that write shapes in the sky, wings edged in gold
+Chimewing|1|w|peck > ring > flutter|Bright Chime: a note that pushes an enemy back|In Tune: your moves recharge faster while it sings|Full Peal: every wing feather rings, and the sound shakes enemies apart|Bright Chime echoes a second time|Each enemy hit becomes a bell that rings the others|cream feathers, tiny metal wing tips|bronze chimes along its wings|carved chimes and blue cords|wings of hanging bronze pipes, old and green at the edges, that sound like a far-off choir
+Driftseed|1|w|kick > spin > seed puff|Seed Pop: throws a seed that bursts in wind|Float: you drift slowly over gaps|Ten Thousand Seeds: seeds fill the air and lift every enemy off its feet|Seed Pop splits into five|The seeds all burst together|brown fur, holding one seed tuft|a tuft as big as itself|a cloak of silver seed down|rides a giant glowing seed head like a queen in a flying chair, small seeds orbiting it
+Skyhopper|2|n|kick > kick > flip|Spring Kick: jumps through an enemy|Second Jump: gives you one more jump in the air|Sky Fall: leaps out of sight and lands like a hammer|Spring Kick bounces to the next enemy|It lands five times, faster each time|slate-green, long thin legs|chalk-white stripes|legs like bent steel, clear wings|armour like a knight's, chalk-white and sky-blue, with legs that hum before a jump
+Downstrider|4r|n|kick > peck > double kick|Long Stride: runs through enemies without slowing|Second Wind: you both get your energy back|Trample: runs back and forth over the whole area|Long Stride gets stronger the further it runs|A dust storm chases behind it|grey-brown feathers, bare strong legs|wind-swept neck plumes|chalk-painted patterns on its legs|tall as a watchtower, feathers streaming like smoke, bronze bands on its legs
+Breezewhisker|1|n|nip > twist > nip|Through the Gap: slips past a shield and bites|Storm Sense: the first hit on you always misses|Everywhere at Once: moves so fast that it looks like ten ferrets|Through the Gap can be used three times|The ten ferrets keep biting after it stops|cream fur, long whiskers|whiskers that glow before danger|a smoky tail, grey storm mask|pale as wind with a body that blurs at the edges and whiskers like silver wire
+Loftpelt|2|w|slap > glide kick > drop|Swoop: glides down into an enemy|Wide Cloak: you glide further and more slowly|Curtain of Wind: spreads its cloak, and a wall of air pushes everything away|Swoop lifts straight back up|The wall sweeps across the whole field and back|grey fur, plain skin wings|striped wings|wings patterned like a patchwork sail|a great cloak like a ship's sail with old maps and stars drawn on it
+Humwing|2|n|cut > cut > dart|Needle Hum: a thin line of sound that goes through walls|Hold Still: wind can't move you or push you|One Deep Note: its wings beat once, and the shockwave flattens everything|Needle Hum makes armour crack|The note keeps shaking for five seconds|blue body, clear wings|smoky wings with silver lines|four long wings like glass blades|storm-blue metal body, wings that blur into rings of light, eyes like polished stone
+Galetalon|4|n|talon > talon > beak|Drop: falls on one enemy with a gust|Eye of the Storm: the air round you is calm, and shots miss|Hammer of Air: a column of falling air crushes everything below|Drop pins the enemy down|Three columns fall, one after another|grey feathers, a white head|dark storm bars on its wings|bronze-tipped talons, cloud trailing from its wings|wings that cover the sun, feathers like storm clouds, a chain from some old master broken on one leg
+Howlmane|3|n|bite > slash > leap|Snapping Wind: a bite that also hits from far away|Rally: its howl makes your pets attack faster|The Pack Is Here: its howl blows everyone back, then wind jackals run in|Snapping Wind hits twice|The wind jackals stay and fight for a while|sandy fur, a shaggy mane|a long dark mane that never lies flat|bone-white face paint, a torn ear|gaunt and huge, a mane like a sandstorm, a chest that whistles like an old pipe
+Shearclaw|2|n|claw > claw > cross slash|Air Cut: a blade of wind from metres away|Trim: cuts an enemy's shots out of the air|A Hundred Cuts: slashes the air, and all the cuts land at the same moment|Air Cut flies out in a cross|The cuts hang in the air, and anything that moves is hit|dun fur, long thin claws|claws like steel shears|scar-like white lines all over|lean and silver-grey, crossed blades for claws, with thin cuts in the air following it
+Stormbeak|2|n|peck > claw > wing beat|Black Feather: throws a feather that marks an enemy|Bad Omen: the marked enemy takes more damage from everyone|Murder: a whole flock pours out of a dark cloud|Black Feather marks three enemies|Marked enemies are carried up and dropped|ragged black feathers|a pale beak, one white eye|a cloak of long torn feathers|a shape of storm and feathers with small lightning inside and a necklace of stolen things
+Gustfang|3|t|bite > claw > maul|Breathless: sucks the air out of one enemy|Never Back Down: it gets stronger the more it's hurt|Empty Sky: pulls all the air away, then lets it crash back in|Breathless stops an enemy using moves|The crash hits twice, and the second is harder|dark fur, a scarred nose|pale stripes, a notched ear|fur standing up like it's in a gale|low, heavy and enormous, claws like hooks, the air bending and shaking round its jaws
+Swiftdown|1|H|scouts ahead and marks things on your map|Gone: one gust and it's across the hill|speed|light grey fur|white tips that blur|long ears like streamers|so light that it runs on top of the grass, leaving silver streaks
+Pipebeak|2|H|finds fish, worms and shells for cooking|Lonely Call: a cry that gives you chills and slows you|healing|brown feathers, a long beak|holes along its beak like a flute|carved patterns on the beak|a beak like an ancient bone flute that plays by itself when the wind blows
+Ribbonfin|1|H|carries messages and small items to your friends|Glide Away: catches the wind and sails off|jump|blue scales, plain fins|striped kite-cloth fins|fins with long tails of ribbon|great painted fins like a festival kite, scales like blue enamel
+Chalkhorn|3|H|carries packs up steep hills|Chalk Cloud: kicks up white dust and vanishes|defence|white coat, short chalk horns|curved horns that leave marks|old drawings on its sides|horns like white cliffs, with ancient hill drawings that slowly move across its coat
+Cyclonehorn|4|H|turns your windmill and pulls heavy carts|Spiral Charge: wind wraps round it as it runs|health|dark coat, bent horns|spiral horns|wind always moving its coat|horns like two frozen whirlwinds, a grey hide marked by lightning, dust turning at its feet
+Emberhoof|4r|n|hoof > hoof > fire kick|Coal Dash: runs and leaves burning hoofprints|Warm Heart: cold and ice can't slow you|Wildfire Run: a line of fire races out along its path|Coal Dash jumps over enemies|The fire turns and closes into a circle|black coat, dull red hooves|red-hot hooves, a smoking mane|a mane of low flames, cracks on its legs|a horse of black iron and ember with a mane like a burning field and smoke for breath
+Cindertail|2|n|swipe > tail > tumble|Tail Brand: slaps with a burning tail|Hearth: a small fire heals and warms your team|Lantern Festival: fire lanterns float down and burst|Tail Brand leaves the enemy burning|The lanterns chase enemies|rust-red fur, a smoking tail tip|glowing rings on its tail|soot markings like a painted mask|a great tail of seven burning rings, small paper-thin flames floating round it
+Ashback|3|t|bump > stomp > shell slam|Hot Rock: throws a stone from its shell|Ash Cloud: hides you both in warm ash|Old Volcano: its shell erupts|Ash Cloud burns enemies who walk in|It erupts three times, and the lava stays|grey shell like cooled lava|red lines between the plates|a small crater on its shell|a sleeping mountain with trees of black glass on its shell and lava in every crack
+Flintwhisker|1|w|bite > scratch > spark|Spark Bite: a bite that sets off a small burst|Quick Fuse: your next hit explodes|Powder Trail: runs round everyone, then lights the trail|Spark Bite jumps to another enemy|The trail blows twice|dark grey fur, flint teeth|whiskers with glowing ends|burn marks, a chewed-rope necklace|a wild soot-black rat with teeth like stone axes and fuses burning along its tail
+Smokewing|1|w|bite > wing > drop|Smoke Bite: turns to smoke, then bites|Up in Smoke: the next hit goes straight through you|Black Sky: smoke fills the place, and it strikes from all sides|Smoke Bite passes through several enemies|The smoke catches fire at the end|grey, blurry wing edges|ember eyes, wings that trail smoke|wings with burning holes|a shape of black smoke with a glowing skeleton that shows when it opens its wings
+Glassback|2|t|horn > bump > flip|Burning Point: focuses light into one hot dot|Forge Glass: a glass shell covers you and takes one big hit|Furnace Window: a beam through its shell melts everything in line|Forge Glass bursts into hot shards|The beam splits through all its colours and covers the whole area|dark green glass shell|orange and red glass|a shell like a church window|a dome of ancient forge glass in deep reds and golds with a small fire turning inside
+Sootfeather|3|n|peck > claw > wing beat|Soot Drop: blinds one enemy|Circling: shows hidden loot and wounded enemies|What the Fire Left: dives through the weakest enemies and finishes them|Soot Drop covers a wide area|Every enemy it finishes sends up a burst of ash|bald grey head, sooty wings|a collar of burnt feathers|ember-tipped wings|like a ragged funeral cloak with a bone-pale face and hot ash falling from it like snow
+Brandscale|2|n|snap > tail > climb kick|Brand: stamps a mark that burns|Hot Grip: you can hold and climb hot things for a while|Maker's Mark: every brand it has left goes off together|Brand spreads to enemies nearby|The marks join up into one giant seal of fire|dull red scales|marks like stamped iron|bright copper scales with old forge seals|scales like hammered bronze plates, each with a different glowing maker's mark
+Bellowback|4r|t|kick > spit > shove|Blast: a jet of hot air|Deep Breath of the Forge: every fire move near it grows|Full Bellows: breathes in the heat, then lets it all go|Blast pushes enemies into fire|The breath sweeps like a flamethrower across the whole area|dusty brown, soft humps|leather-like humps that rise and fall|iron rings round its humps|a living forge with great bellows of old leather and brass and fire showing between its teeth
+Sparkwing|1|w|zap > dart > zap|Stray Spark: jumps to the nearest enemy|Ember Light: lights the way and warms you|Swarm Night: hundreds of sparks fill the air and dive|Stray Spark jumps three times|The sparks join into one falling star|a tiny orange light|a glowing striped body|wings like thin burnt paper|a bright ember with a crown of smaller sparks that draw patterns behind it
+Scorchjaw|4|t|bite > tail > claw|Burning Drool: a bite that keeps burning|Thick Skin: fire heals it a little|Slow Death: every enemy it has bitten bursts into flame|Burning Drool drips on the ground and stays|The flames jump to anything they touch|dusty brown, wet red mouth|black scales with ember cracks|a frill of burnt skin, smoking jaws|huge and ancient, with cooled lava for armour and a throat like an open furnace
+Glassting|2|n|pinch > pinch > sting|Snap Sting: the sting breaks off inside, then bursts|Black Mirror: turns to dark glass, and hits slide off|Thousand Shards: its shell breaks outward and grows back|Snap Sting can be used twice|The shards hang in the air, then all fly in|black glass shell|see-through red edges|a double-edged tail blade|a jewel of volcanic glass, sharp all over, with a line of lava down the middle of its tail
+Charcackle|3|n|bite > bite > tear|Cackle: its laugh sets small fires|Scrap Together: heals when an enemy goes down|Last Laugh: the whole pack laughs, and fire breaks out everywhere|Cackle makes enemies panic|Burning pack-shadows run through the fire|burnt patchy fur|ember eyes, a singed mane|cracks of heat when it laughs|a grinning black shape with a mouth full of coals and its spots burning like holes in paper
+Pyrefang|4|n|claw > claw > bite|Stalk: its stripes go dark, then it strikes for huge damage|Slow Burn: every hit it lands makes the next one stronger|Pyre: leaps, and a tower of fire goes up where it lands|Stalk works again if it finishes the enemy|Four towers of fire rise round it|dull orange fur, thin glowing stripes|stripes like cracks in a stove|fangs of black iron, smoke from its shoulders|a great dark tiger with a fire inside that shows only through its stripes, ash falling behind it
+Smeltclaw|4|t|swipe > swipe > slam|Molten Swipe: leaves burning cuts in the ground|Cooling Iron: liquid metal hardens on it as armour|Pour: throws a wave of melted metal|Molten Swipe reaches twice as far|The metal hardens and traps enemies, then shatters|dark brown fur, blackened claws|claws dipped in glowing metal|plates of poured iron on its shoulders|half bear, half statue, iron and gold melted down its back, claws always dripping light
+Coalsnout|2|H|sniffs out coal and ore|Hot Squeal: sparks fly out of its snout|damage|sooty pink skin|a snout like a lump of coal|glowing cracks round its nose|skin like black rock, a snout that glows like a stove, tiny tusks of red iron
+Lavaleap|1|H|lights stoves and furnaces|Lava Spit: spits a hot blob and hops away|jump|dark warts with red seams|a glowing belly|yellow-hot back spots|a small walking volcano with a wide mouth full of light
+Kilnshell|2|H|cooks your food slowly inside its pot|Slam the Lid: hides inside, and the pot heats up|healing|lives in a cracked clay pot|lives in a glazed red pot|lives in an old brass bell|lives in a grand bronze urn from a lost forge, steam curling from its lid
+Forgehorn|3|H|helps at the forge, so gear is made faster|Hammer Horn: its horns heat up with every hit|defence|rough iron-coloured horns|hammered, ringed horns|horns that glow orange|great horns like two anvils, with sparks in its wool and old hammer marks all over
+Slagtusk|4|H|breaks rocks and carries very heavy loads|Red Charge: its hide turns red as it runs|health|grey plates, a chipped horn|thick slag plates|red lines between the plates|a moving furnace wall with a horn like a white-hot blade`.split('\n')){const p=l.split('|');M[p[0]]=p[2]==='H'?{size:p[1],helper:1,job:p[3],mv:p[4],stat:p[5],look:p.slice(6)}:{size:p[1],hp:p[2],mini:p[3],mv:p.slice(4,7),up:p[7],big:p[8],look:p.slice(9)}}
+const HP={w:[1.5,2.5,5],d:[1.5,2.5,4],n:[1.5,2,3.5],t:[1.5,2,3]},BON={health:[5,10,15,25],healing:[5,10,15,25],jump:[5,10,15,25],speed:[3,6,9,15],damage:[3,6,9,15],defence:[3,6,9,15]};
+const BN={health:'max health',healing:'health from food',jump:'jump height',speed:'running speed',damage:'damage',defence:'less damage taken'};
+const SZ={1:'small: about knee-high to a player',2:'medium: about waist-high to a player',3:'large: about as tall as a player',4:'very large: clearly bigger than a player'};
+const WEAK={Light:['the Sunken Ruins','Shadow'],Nature:['the Northern Frontier','Ice'],Water:['SW Peninsula','Fire'],Wind:['the Forgotten Highlands','Earth'],Fire:['Crystal Lakes','Water']};
+const OKD=['Sunmane','Haybrow','Dawnhare','Lanternback','Goldhum','Prismwing','Daybell'];
+const LV={p:'Plant eater',n:'Pollinator',d:'Drifter',c:'Cleaner',s:'Small hunter',m:'Middle hunter',t:'Top hunter'};
+const ST={todo:'To design',ok:'Done'};
+const NAMES={Us:'Baba + Claude',Daksith:'Daksith',Greyson:'Greyson'};
+const A=[];
+for(const r in R){const h=R[r].hunt.split(' ');for(const l of R[r].a.trim().split('\n')){const [name,kind,lv,eats,idea]=l.split('|');A.push({id:name.toLowerCase(),r,name,kind,lv,eats,idea,hunt:h.includes(name),who:h.includes(name)?'Us':R[r].who})}}
+for(const a of A)a.by=A.filter(b=>b.r===a.r&&b.eats.replace(/\(.*?\)/,'').includes(a.name));
+
+const $=i=>document.getElementById(i);
+const el=(t,p={},...k)=>{const e=document.createElement(t);for(const x in p)x in e?e[x]=p[x]:e.setAttribute(x,p[x]);e.append(...k.filter(x=>x!=null&&x!==false));return e};
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem('ikb-'+k)||'';localStorage.setItem('ikb-'+k,v)}catch{return ''}};
+let who=store('who')||'All',land='',open='',db,assets,owner=false,canUp=false,loaded=false,designs=[],reviews={},given={},busy=false,flash='';
+if(who!=='All'&&!NAMES[who])who='All';
+const holder=a=>NAMES[given[a.id]?.to]?given[a.id].to:a.who;
+const vers=a=>designs.filter(d=>d.animal===a.id).sort((x,y)=>y.at-x.at);
+let done=new Set((store('done')||'').split(',').filter(Boolean));const status=a=>done.has(a.id)?'ok':'todo';
+const blob=id=>/^[\w-]+$/.test(id)?'/_blob/'+id:'';
+
+const art={
+meadows:`<rect width="200" height="300" fill="#ffd08a"/><circle cx="112" cy="122" r="46" fill="#fff3c4"/><path d="M0 150Q60 120 120 145T200 132V300H0Z" fill="#e8a03d"/><path d="M0 190Q70 160 200 185V300H0Z" fill="#cf7f24"/><path d="M48 192v-58l26-20 26 20v58Z" fill="#8a4a1e"/><path d="M40 138l34-30 34 30-6 6-28-24-28 24Z" fill="#5e2d14"/><path d="M0 225Q90 196 200 222V300H0Z" fill="#a95d18"/>`,
+woods:`<rect width="200" height="300" fill="#8f6bb8"/><path d="M0 170Q50 140 110 160T200 150V300H0Z" fill="#6b4794"/><path d="M88 300q14-70 4-140h26q-8 70 10 140Z" fill="#3a2150"/><ellipse cx="104" cy="96" rx="92" ry="34" fill="#c79be6"/><ellipse cx="70" cy="126" rx="66" ry="25" fill="#a774d0"/><ellipse cx="142" cy="132" rx="58" ry="23" fill="#9360bf"/><path d="M0 238Q80 210 200 240V300H0Z" fill="#33204a"/><g fill="#ffe6a3"><circle cx="40" cy="196" r="4"/><circle cx="160" cy="188" r="5"/><circle cx="136" cy="224" r="3"/></g>`,
+lakes:`<rect width="200" height="300" fill="#a9e3e6"/><path d="M0 150L40 96 70 150Z" fill="#7cc3d4"/><path d="M60 178L96 40 128 178Z" fill="#e9fbff"/><path d="M96 40L128 178H98Z" fill="#8fd4e6"/><path d="M118 178L150 86 174 178Z" fill="#cdf3fa"/><path d="M150 86L174 178H152Z" fill="#6dbcd6"/><path d="M0 176H200V300H0Z" fill="#1f8a9b"/><path d="M70 178L96 262 120 178Z" fill="#5fc0cc"/><path d="M10 212h70M112 236h76M30 254h50" stroke="#c9f3f5" stroke-width="4" stroke-linecap="round"/>`,
+downs:`<rect width="200" height="300" fill="#a9cdec"/><path d="M8 84q46-22 92 0t96-6" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M130 52l30 34-26 42-24-40Z" fill="#d8453a"/><path d="M130 52l4 76-24-40Z" fill="#f3c04b"/><path d="M134 128q-30 24-8 48t-26 46" stroke="#2f4d70" stroke-width="3" fill="none"/><path d="M0 200Q70 146 200 190V300H0Z" fill="#8fb77a"/><path d="M0 238Q110 190 200 232V300H0Z" fill="#5f8f5e"/>`,
+fire:`<rect width="200" height="300" fill="#e8744a"/><circle cx="104" cy="70" r="44" fill="#6d2433" opacity=".55"/><circle cx="142" cy="46" r="34" fill="#6d2433" opacity=".45"/><path d="M14 230L80 98h48l64 132Z" fill="#4a1a24"/><path d="M80 98h48l-8 14-14-6-12 9Z" fill="#ffd25e"/><path d="M100 106q-10 40 6 66t-8 70h22q8-40-4-68t2-68Z" fill="#ff8a2b"/><path d="M0 226Q90 206 200 230V300H0Z" fill="#2c0f18"/>`};
+
+const drawTop=()=>{
+ $('who').replaceChildren(...['All','Daksith','Greyson','Us'].map(w=>el('button',{type:'button',ariaPressed:String(who===w),onclick(){who=w;store('who',w);draw()}},w==='All'?'Everyone':`${NAMES[w]} (${A.filter(a=>holder(a)===w).length})`)));
+ $('lands').replaceChildren(...Object.keys(R).map(r=>{const all=A.filter(a=>a.r===r),b=el('button',{type:'button',ariaPressed:String(land===r),ariaLabel:'Show only '+R[r].n,onclick(){land=land===r?'':r;draw()}});
+  b.innerHTML=`<svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${art[r]}</svg><span>${R[r].s}<small>${all.filter(a=>status(a)==='ok').length} of ${all.length} done</small></span>`;return b}))};
+const drawMsg=()=>{const l=A.filter(a=>who==='All'||holder(a)===who),n=l.filter(a=>status(a)==='ok').length;$('msgin').textContent=`${n} of ${l.length} ticked as done. Ticks are saved only on this device.`};
+const drawList=()=>{const q=$('q').value.trim().toLowerCase(),s=$('stf').value,k=$('kind').value,out=[];
+ for(const r in R){if(land&&land!==r)continue;
+  const v=A.filter(a=>a.r===r&&(who==='All'||holder(a)===who)&&(!s||status(a)===s)&&(!k||(k==='hunt')===a.hunt)&&(!q||(a.name+' '+a.kind).toLowerCase().includes(q)));
+  if(!v.length)continue;
+  out.push(el('h2',{},R[r].n),el('p',{},`${R[r].el} · ${v.length} shown`),el('div',{className:'grid'},...v.map(a=>{const st=status(a),d=vers(a)[0],src=d?.files?.[0]&&blob(d.files[0]);
+   return el('button',{type:'button',className:'card',id:'c-'+a.id,onclick(){show(a.id)}},el('strong',{},a.name),el('small',{},`${a.kind} · ${NAMES[holder(a)]}`),el('span',{className:'st '+st},ST[st]+(a.hunt?' · helper':'')),src?el('img',{src,alt:'',loading:'lazy'}):null)})))}
+ $('list').replaceChildren(...(out.length?out:[el('p',{},'Nothing matches these filters. Clear the search or pick another region.')]))};
+const draw=()=>{drawTop();drawMsg();drawList()};
+
+const FEEL={meadows:'golden wheat fields, sunflowers, old farms and stone sundials at sunrise. Colours: gold, straw, warm red, cream',woods:'a huge old violet forest with glowing moss, giant roots and mist. Colours: deep green, bark brown, violet, soft gold light',lakes:'clear lakes, white marble and giant crystal spires. Colours: turquoise, sapphire, pearl white, a little gold',downs:'open green hills, white chalk cliffs, kites and bronze wind chimes. Colours: slate blue, chalk white, bronze, touches of red and gold',fire:'a black volcano coast with old forges, bells and volcanic glass. Colours: black, ember orange, deep red, iron, old gold'};
+const ask=a=>{const g=R[a.r],m=M[a.name],L=['C','B','A','S'],mt=t=>t.slice(t.indexOf(':')+2);return `Generate one picture now, from scratch. There is no reference image, so don't ask for one. The picture is a character design sheet for an original fantasy animal in a video game.
+
+THE ANIMAL
+Name: ${a.name} (do not write the name in the picture)
+Based on: a real ${a.kind}. It must be recognisable as a ${a.kind} at first glance.
+Element: ${g.el}
+Home: ${g.n}: ${FEEL[a.r]}.
+Size: ${SZ[m.size[0]]}.${m.size.includes('r')?' A player can ride it, so its back must be strong and have clear room for a rider.':''}
+Life: ${LV[a.lv].toLowerCase()}. It eats: ${A.filter(x=>x.r===a.r).reduce((t,x)=>t.replaceAll(x.name,x.kind),a.eats)}. Its teeth, claws, legs and build must fit that.
+What it does: ${m.helper?`it is a helper animal. It ${m.job}. ${mt(m.mv)}.`.replace(/\. ([a-z])/g,(x,y)=>'. '+y.toUpperCase()):`it fights. ${m.mv.map(t=>{const x=mt(t);return x[0].toUpperCase()+x.slice(1)}).join('. ')}.`} The body parts it uses for this must be easy to see.
+
+THE SHEET
+Show the same animal four times in one row, from left to right, as four tiers. Same species, same basic body and number of limbs, same pose (standing, three-quarter view, whole body visible). Each tier is a little bigger and clearly more powerful than the one before.
+${L.map((t,i)=>`${i+1}. ${t} tier${['  (common)','  (uncommon)','  (rare)','  (the rarest, a legend)'][i].replace('  ',' ')}: ${m.look[i]}.`).join('\n')}
+
+HOW THE TIERS MUST DIFFER (most important)
+Never show a tier as the same animal with only a new size, new colours or more sparkles. Each tier must add new shapes to the body, built from its description above:
+- C: the plain animal. Simple, but not boring.
+- B: one body part clearly changes shape.
+- A: two or three more parts change shape, for example the mane or neck, the ears or head, the back, the legs or the tail, and its markings become bold patterns that can be read from far away.
+- S: a completely different outline. It looks like a legend that is hundreds of years old: grand, heavy with detail, a little frightening, with something no other tier has around its head or back.
+If all four were filled in solid black, it must still be obvious which is which.
+
+STYLE
+Stylized fantasy, hand-painted look, warm painterly light. Clean, strong shapes that can be modelled in 3D for Roblox and still read well on a phone. Not realistic, not a cute baby cartoon. It can be fierce or a little scary, but with no blood or gore.
+Plain light background, soft shadow under the feet, nothing else in the scene. Leave empty space on every side, so no tail, wing or horn is cut off.${a.r==='meadows'?' Its element is sunlight, not fire: use rays, glow and gold shapes. No flames, unless a tier above asks for them.':''}
+
+IT MUST MAKE SENSE
+Correct number of legs, wings, eyes and tails for a ${a.kind}, unless a tier above says otherwise. No extra or melted limbs. Every added part (armour, crystal, plants, fire) grows from the body or is clearly attached. It must look able to stand, move and do what is described above.${a.r==='lakes'?' If it cannot walk on land, show it swimming in the air inside a flowing ribbon of clear lake water.':''}
+
+DO NOT
+Do not copy or resemble any animal or creature from an existing game, film, show or brand. No text, letters, numbers, labels, logos, watermark, people or scenery.${{meadows:' It must not look like a giant golden stag.',woods:' It must not look like a giant serpent made of roots.',lakes:' It must not look like a giant water serpent or dragon.',downs:' It must not look like a flying whale.',fire:' It must not look like a phoenix.'}[a.r]}`};
+const when=t=>new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const mark=h=>{try{history.replaceState(null,'',h||location.pathname+location.search)}catch{}};
+const show=id=>{open=id;flash='';mark('#'+id);drawDlg();if(!$('dlg').open)$('dlg').showModal()};
+const shut=()=>{$('dlg').close()};
+$('dlg').addEventListener('close',()=>{const o=open;open='';mark('');$('c-'+o)?.focus()});
+const drawDlg=()=>{const a=A.find(x=>x.id===open);if(!a)return;const g=R[a.r],v=vers(a),st=status(a),d=$('dlg'),top=d.scrollTop;
+ const names=l=>l.map(x=>x.name).join(', '),prey=A.filter(x=>x.r===a.r&&x.hunt&&a.eats.includes(x.name));
+ const m=M[a.name],food=prey.length?`Any of these meats: ${names(prey)}`:['s','m','t'].includes(a.lv)?'Any raw meat':a.eats;
+ const facts=[['Assigned to',NAMES[holder(a)]],['Type',m.helper?'Helper':'Power pet'+(m.size.includes('r')?', and you can ride it':'')],['Size',SZ[m.size[0]]],['Place in the web',LV[a.lv]],['Eats',a.eats],['Hunted by',a.by.length?names(a.by):'nothing here, once grown'],['Tame it with',food],
+  ...(m.helper?[['Or hunt it','For meat'+(a.by.some(b=>!b.hunt&&b.lv!=='s')?`, which tames ${names(a.by.filter(b=>!b.hunt))}`:'')+'.']]:[]),['Weak in',`${WEAK[g.el][0]} (${WEAK[g.el][1]})`]];
+ const b=el('div',{className:'db'},el('dl',{},...facts.flatMap(([x,y])=>[el('dt',{},x),el('dd',{},y)])));
+ const cap=t=>t[0].toUpperCase()+t.slice(1),mv=(k,t)=>{const n=t.indexOf(':');return[el('dt',{},k),el('dd',{},el('b',{},t.slice(0,n)),': '+t.slice(n+2)+'.')]};
+ b.append(el('h3',{},m.helper?'What it does':'Moves'),el('dl',{},...(m.helper?[el('dt',{},'Job'),el('dd',{},cap(m.job)+'.'),...mv('Its one move',m.mv),el('dt',{},'Bonus'),el('dd',{},cap(BN[m.stat])+' for the player.')]:[el('dt',{},'Mini combo'),el('dd',{},cap(m.mini.replaceAll(' > ',', then '))+'.'),...mv('Tap',m.mv[0]),...mv('Up',m.mv[1]),...mv('Down',m.mv[2])])));
+ b.append(el('p',{className:'st '+(OKD.includes(a.name)?'ok':'wait')},OKD.includes(a.name)?'Baba approved these moves.':'New moves by Claude. Baba may still change them.'));
+ b.append(el('h3',{},'The four tiers'),el('div',{className:'tiers'},...['C','B','A','S'].map((t,i)=>el('div',{},el('b',{className:'t'},t),el('p',{},cap(m.look[i])+'.'),el('p',{},el('b',{},m.helper?`+${BON[m.stat][i]}% ${BN[m.stat]}`:i?`${HP[m.hp][i-1]}× health, ${[1.25,1.5,2][i-1]}× damage, ${i*10}% faster recharge`:'Normal health, damage and recharge')),!m.helper&&i===2?el('p',{},m.up+'.'):null,!m.helper&&i===3?el('p',{},m.big+'.'):null))));
+ {const txt=ask(a),c=el('button',{type:'button',className:'alt',onclick(){navigator.clipboard.writeText(txt).then(()=>{c.textContent='Copied'},()=>{c.textContent='Select the text to copy it'})}},'Copy the prompt');
+ b.append(el('details',{id:'aip'},el('summary',{},'Using AI? Copy this prompt'),el('pre',{className:'ai',tabIndex:0},txt),el('div',{className:'row'},c)));
+ b.append(el('details',{},el('summary',{},'First idea, to compare'),el('p',{},a.idea)))}
+ if(flash)b.append(el('p',{className:'note',role:'status'},flash));
+ if(owner){const s=el('select',{id:'give',ariaLabel:'Give this animal to',onchange(){db.doc('assign/'+a.id).set({to:s.value}).catch(()=>{flash='That change didn’t save. Try again.';drawDlg()})}},...Object.keys(NAMES).map(n=>el('option',{value:n,selected:holder(a)===n},NAMES[n])));b.append(el('label',{htmlFor:'give'},'Give this animal to'),s)}
+ if(v.length){b.append(el('h3',{},v.length>1?'Designs, newest first':'Design'));
+  v.forEach((x,i)=>{const r=reviews[x.id],box=el('div',{className:'ver'},el('b',{},`${NAMES[x.by]||'Someone'}, ${when(x.at)}`),
+    el('div',{className:'pics'},...(x.files||[]).map(blob).filter(Boolean).map(u=>el('a',{href:u,target:'_blank',rel:'noopener'},el('img',{src:u,alt:`${a.name} design`})))),
+    x.tiers?el('p',{},'Tiers: '+x.tiers):'',x.power?el('p',{},'Changes to the moves: '+x.power):'');
+   if(/^https:\/\//.test(x.link||''))box.append(el('p',{},el('a',{href:x.link,target:'_blank',rel:'noopener'},'Open the linked file')));
+   if(r)box.append(el('p',{className:'note'},el('b',{},r.decision==='ok'?'Approved. ':'Baba asked for changes. '),r.note||''));
+   else if(i===0)box.append(el('p',{className:'st wait'},ST.wait));
+   if(owner&&i===0){const n=el('textarea',{id:'rnote',value:store('r-'+x.id),oninput(){store('r-'+x.id,n.value)}});
+    const e=el('p',{className:'err',role:'alert'});
+    const send=async dec=>{if(dec==='fix'&&!n.value.trim()){e.textContent='Write what needs to change first.';n.focus();return}
+     try{await db.doc('reviews/'+x.id).set({decision:dec,note:n.value.trim(),at:Date.now()});store('r-'+x.id,'')}catch{e.textContent='That didn’t save. Check your connection and try again.'}};
+    box.append(el('label',{htmlFor:'rnote'},'Your note ',el('small',{},'(needed when you ask for changes)')),n,e,el('div',{className:'row'},el('button',{type:'button',className:'go',onclick:()=>send('ok')},'Approve'),el('button',{type:'button',className:'alt',onclick:()=>send('fix')},'Ask for changes')))}
+   b.append(box)})}
+ {const post=`${a.name} (${a.kind}, ${g.n})\nDesigned by: ${NAMES[holder(a)]}\nHow the tiers look different:\n- C: \n- B: \n- A: \n- S: \nChanges to the moves (if any): `,c=el('button',{type:'button',className:'go',onclick(){navigator.clipboard.writeText(post).then(()=>{c.textContent='Copied'},()=>{c.textContent='Select the text to copy it'})}},'Copy the post');
+ b.append(el('h3',{},'Send your design'),el('p',{},'Make a post in the Discord channel #animal-designs. Use the animal’s name as the title, paste this in, fill it out and add your picture.'),el('pre',{className:'ai',id:'post',tabIndex:0},post),el('div',{className:'row'},c,el('button',{type:'button',className:'alt',id:'tick',ariaPressed:String(st==='ok'),onclick(){done.has(a.id)?done.delete(a.id):done.add(a.id);store('done',[...done].join(','));draw();drawDlg();$('tick').focus()}},st==='ok'?'Done. Tap to untick':'Tick as done')))}
+ const h=el('div',{className:'dh'},el('div',{},el('h2',{id:'dt'},a.name),el('p',{},`${a.kind} · ${g.n} · ${g.el} · ${ST[st]}`)),el('button',{type:'button',onclick:shut},'Close'));h.style.background=g.col;
+ d.replaceChildren(h,b);d.scrollTop=top};
+
+$('q').oninput=$('stf').onchange=$('kind').onchange=drawList;
+loaded=true;draw();
+const go=()=>{const id=location.hash.slice(1);if(A.some(a=>a.id===id))show(id)};
+addEventListener('hashchange',go);go();
+}
+</script></body></html>

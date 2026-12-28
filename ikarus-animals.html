@@ -335,9 +335,10 @@ const WEAK={Light:['the Sunken Ruins','Shadow'],Nature:['the Northern Frontier',
 const OKD=['Sunmane','Haybrow','Dawnhare','Lanternback','Goldhum','Prismwing','Daybell'];
 const LV={p:'Plant eater',n:'Pollinator',d:'Drifter',c:'Cleaner',s:'Small hunter',m:'Middle hunter',t:'Top hunter'};
 const ST={todo:'To design',ok:'Done'};
-const NAMES={Us:'Baba + Claude',Daksith:'Daksith',Greyson:'Greyson'};
+const NAMES={Us:'Baba + Claude',Daksith:'Daksith',Greyson:'Greyson',Brandon:'Brandon'};
+const BRANDON='Reedwalker Drownjaw Undertow Floodtusk Splinterray Galetalon Howlmane Shearclaw Stormbeak Gustfang'.split(' ');
 const A=[];
-for(const r in R){const h=R[r].hunt.split(' ');for(const l of R[r].a.trim().split('\n')){const [name,kind,lv,eats,idea]=l.split('|');A.push({id:name.toLowerCase(),r,name,kind,lv,eats,idea,hunt:h.includes(name),who:h.includes(name)?'Us':R[r].who})}}
+for(const r in R){const h=R[r].hunt.split(' ');for(const l of R[r].a.trim().split('\n')){const [name,kind,lv,eats,idea]=l.split('|');A.push({id:name.toLowerCase(),r,name,kind,lv,eats,idea,hunt:h.includes(name),who:h.includes(name)?'Us':r==='fire'||BRANDON.includes(name)?'Brandon':R[r].who})}}
 for(const a of A)a.by=A.filter(b=>b.r===a.r&&b.eats.replace(/\(.*?\)/,'').includes(a.name));
 
 const $=i=>document.getElementById(i);
@@ -358,7 +359,7 @@ downs:`<rect width="200" height="300" fill="#a9cdec"/><path d="M8 84q46-22 92 0t
 fire:`<rect width="200" height="300" fill="#e8744a"/><circle cx="104" cy="70" r="44" fill="#6d2433" opacity=".55"/><circle cx="142" cy="46" r="34" fill="#6d2433" opacity=".45"/><path d="M14 230L80 98h48l64 132Z" fill="#4a1a24"/><path d="M80 98h48l-8 14-14-6-12 9Z" fill="#ffd25e"/><path d="M100 106q-10 40 6 66t-8 70h22q8-40-4-68t2-68Z" fill="#ff8a2b"/><path d="M0 226Q90 206 200 230V300H0Z" fill="#2c0f18"/>`};
 
 const drawTop=()=>{
- $('who').replaceChildren(...['All','Daksith','Greyson','Us'].map(w=>el('button',{type:'button',ariaPressed:String(who===w),onclick(){who=w;store('who',w);draw()}},w==='All'?'Everyone':`${NAMES[w]} (${A.filter(a=>holder(a)===w).length})`)));
+ $('who').replaceChildren(...['All','Daksith','Greyson','Brandon','Us'].map(w=>el('button',{type:'button',ariaPressed:String(who===w),onclick(){who=w;store('who',w);draw()}},w==='All'?'Everyone':`${NAMES[w]} (${A.filter(a=>holder(a)===w).length})`)));
  $('lands').replaceChildren(...Object.keys(R).map(r=>{const all=A.filter(a=>a.r===r),b=el('button',{type:'button',ariaPressed:String(land===r),ariaLabel:'Show only '+R[r].n,onclick(){land=land===r?'':r;draw()}});
   b.innerHTML=`<svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${art[r]}</svg><span>${R[r].s}<small>${all.filter(a=>status(a)==='ok').length} of ${all.length} done</small></span>`;return b}))};
 const drawMsg=()=>{const l=A.filter(a=>who==='All'||holder(a)===who),n=l.filter(a=>status(a)==='ok').length;$('msgin').textContent=`${n} of ${l.length} ticked as done. Ticks are saved only on this device.`};
